@@ -18,7 +18,7 @@ window.SITE_EN = {
 "wr.c5.t":"Legal translation","wr.c5.d":"Company charters, contracts and other legal documents.",
 "wr.c6.t":"Personal documents with notarisation","wr.c6.d":"Passports, diplomas and other personal documents.",
 "pr.kick":"Prices","pr.h2":"Written translation prices",
-"pr.lead":"The unit of calculation is 1 standard translation page: 1,800 characters with spaces.",
+"pr.lead":"Affordable rates and an open price list. The unit of calculation is 1 standard translation page: 1,800 characters with spaces.",
 "pr.th1":"Language pair","pr.th2":"Template documents","pr.th3":"Texts, per page",
 "pr.r1":"Kazakh - Russian, Russian - Kazakh","pr.r1.a":"from 3,000&nbsp;₸","pr.r1.b":"2,000&nbsp;₸",
 "pr.r2":"English - Russian, Russian - English","pr.r2.a":"from 3,000&nbsp;₸","pr.r2.b":"2,300&nbsp;₸",
