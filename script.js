@@ -6,6 +6,7 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var gsap = window.gsap, ST = window.ScrollTrigger;
   var hasG = !!(gsap && ST) && !reduce;
+  if (!hasG) root.classList.remove('pre');
   var SRC = d.currentScript && d.currentScript.src || '';
   var VER = (function () { var m = SRC.match(/[?&]v=([\w-]+)/); return m ? m[1] : '1'; })();
   /* folder of the site root (script.js lies there) and page prefix for dictionaries: assets/lang/<page>-kk.js */
@@ -15,6 +16,7 @@
 
   /* ---------- i18n ---------- */
   var RU = {}, cur = 'ru';
+  var langDone, langReady = new Promise(function (r) { langDone = r; });
   var nodes = qsa('[data-i18n]'), attrNodes = qsa('[data-i18n-attr]');
   nodes.forEach(function (el) { var k = el.getAttribute('data-i18n'); if (!(k in RU)) RU[k] = el.innerHTML; });
   attrNodes.forEach(function (el) {
@@ -44,8 +46,8 @@
     if (l === 'ru' || dict(l)) { apply(l); return; }
     var s = d.createElement('script');
     s.src = BASE + 'assets/lang/' + (PAGE ? PAGE + '-' : '') + l + '.js?v=' + VER;
-    s.onload = function () { apply(l); };
-    s.onerror = function () { apply('ru'); };
+    s.onload = function () { apply(l); langDone(); };
+    s.onerror = function () { apply('ru'); langDone(); };
     d.head.appendChild(s);
   }
   qsa('.lang button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang'), true); }); });
@@ -56,7 +58,7 @@
     try { saved = localStorage.getItem('tx-lang'); } catch (e) {}
     var ok = function (v) { return v === 'ru' || v === 'kk' || v === 'en'; };
     var l = ok(p) ? p : ok(saved) ? saved : 'ru';
-    if (l !== 'ru') setLang(l, false);
+    if (l !== 'ru') setLang(l, false); else langDone();
   })();
 
   /* ---------- WhatsApp links ---------- */
@@ -149,21 +151,28 @@
       b.addEventListener('click', function () { setCode(n); talk.restart(); });
     });
 
-    /* intro */
     root.classList.add('anim');
-    var intro = gsap.timeline({ defaults: { ease: E } });
-    intro
-      .from('.ly-back', { opacity: 0, duration: 0.6 })
-      .from(['.ly-far', '.ly-fork', '.ly-rays'], { opacity: 0, y: 18, duration: 0.8 }, 0.1)
-      .from('.ly-crane', { opacity: 0, duration: 0.8 }, 0.25)
-      .from('.ly-line', { opacity: 0, x: 40, duration: 0.9 }, 0.3)
-      .from('.ly-people .per', { opacity: 0, y: 16, duration: 0.6, stagger: 0.08 }, 0.5)
-      .from('.ly-tline', { opacity: 0, scaleY: 0, transformOrigin: '50% 0%', duration: 0.9 }, 0.7)
-      .from('.ly-front', { opacity: 0, y: 30, duration: 0.9 }, 0.4)
-      .from('#codes button', { opacity: 0, y: -8, duration: 0.35, stagger: 0.05 }, 0.9)
-      /* h1 stays opaque (it is the LCP element), it only rises; the rest fades in */
-      .fromTo('.hero__txt>*:not(.hero__h)', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.09, clearProps: 'transform' }, 0.05)
-      .fromTo('.hero__h', { y: 22 }, { y: 0, duration: 0.7, clearProps: 'transform' }, 0.14);
+    /* intro: waits for the fonts and the chosen language, so text never reflows on screen */
+    var introGo = function () {
+      if (introGo.done) return; introGo.done = true;
+      var intro = gsap.timeline({ defaults: { ease: E } });
+      intro
+        .from('.ly-back', { opacity: 0, duration: 0.6 })
+        .from(['.ly-far', '.ly-fork', '.ly-rays'], { opacity: 0, y: 18, duration: 0.8 }, 0.1)
+        .from('.ly-crane', { opacity: 0, duration: 0.8 }, 0.25)
+        .from('.ly-line', { opacity: 0, x: 40, duration: 0.9 }, 0.3)
+        .from('.ly-people .per', { opacity: 0, y: 16, duration: 0.6, stagger: 0.08 }, 0.5)
+        .from('.ly-tline', { opacity: 0, scaleY: 0, transformOrigin: '50% 0%', duration: 0.9 }, 0.7)
+        .from('.ly-front', { opacity: 0, y: 30, duration: 0.9 }, 0.4)
+        .from('#codes button', { opacity: 0, y: -8, duration: 0.35, stagger: 0.05 }, 0.9)
+        .fromTo('.hero__txt>*', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.09, clearProps: 'transform' }, 0.05);
+      root.classList.remove('pre');
+    };
+    var fontsReady = d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve();
+    Promise.race([
+      Promise.all([fontsReady, langReady]),
+      new Promise(function (r) { setTimeout(r, 800); })
+    ]).then(function () { requestAnimationFrame(introGo); });
 
     /* depth on scroll and pointer */
     var mm = gsap.matchMedia();
