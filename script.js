@@ -119,13 +119,24 @@
   /* ---------- hero scene ---------- */
   var scene = qs('#scene');
   if (scene) (function () {
-  var codes = ['EN', 'DE', 'IT', 'FR', 'TR', 'ZH', 'KZ'], ci = 0;
-  var chipBtns = qsa('#codes button'), codeEl = qs('#sc-code');
+  /* the engineer's line in the language of the active chip; the interpreter's line stays Russian */
+  var codes = ['EN', 'DE', 'IT', 'FR', 'TR', 'ZH', 'ES'], ci = 0;
+  var PHR = [
+    ['en', 'Check the die temperature before start-up'],
+    ['de', 'Vor dem Anfahren die Düsentemperatur prüfen'],
+    ['it', 'Controllare la temperatura della filiera prima dell\u2019avvio'],
+    ['fr', 'Vérifiez la température de la filière avant le démarrage'],
+    ['tr', 'Çalıştırmadan önce kalıp sıcaklığını kontrol edin'],
+    ['zh', '启动前请检查模头温度'],
+    ['es', 'Compruebe la temperatura de la hilera antes del arranque']
+  ];
+  var chipBtns = qsa('#codes button'), codeEl = qs('#sc-code'), srcEl = qs('#sc-src');
   var repL = qs('#rep-l'), repR = qs('#rep-r');
   function setCode(i) {
     ci = (i + codes.length) % codes.length;
     chipBtns.forEach(function (b, n) { b.classList.toggle('on', n === ci); });
     codeEl.textContent = codes[ci];
+    srcEl.textContent = PHR[ci][1]; srcEl.lang = PHR[ci][0];
   }
   var talk = null;
   if (hasG) {
@@ -151,6 +162,8 @@
       b.addEventListener('click', function () { setCode(n); talk.restart(); });
     });
 
+    /* blocks already on screen at start (reload mid-page) are not hidden and re-shown */
+    qsa('.rv').forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('rv-skip', 'in'); });
     root.classList.add('anim');
     /* intro: waits for the fonts and the chosen language, so text never reflows on screen */
     var introGo = function () {
@@ -165,7 +178,9 @@
         .from('.ly-tline', { opacity: 0, scaleY: 0, transformOrigin: '50% 0%', duration: 0.9 }, 0.7)
         .from('.ly-front', { opacity: 0, y: 30, duration: 0.9 }, 0.4)
         .from('#codes button', { opacity: 0, y: -8, duration: 0.35, stagger: 0.05 }, 0.9)
-        .fromTo('.hero__txt>*', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.09, clearProps: 'transform' }, 0.05);
+        ;
+      /* text only fades in, never moves; if the safety timer already showed it, leave it alone */
+      if (root.classList.contains('pre')) intro.fromTo('.hero__txt>*', { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.07, ease: 'power1.out' }, 0.05);
       root.classList.remove('pre');
     };
     var fontsReady = d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve();
@@ -222,10 +237,10 @@
     els.forEach(function (el) { io.observe(el); });
   }
   if (hasG) {
-    ST.batch('.rv', {
+    ST.batch('.rv:not(.rv-skip)', {
       start: 'top 90%', once: true,
       onEnter: function (batch) {
-        gsap.to(batch, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.07, overwrite: true, clearProps: 'transform',
+        gsap.to(batch, { opacity: 1, duration: 0.7, ease: 'power1.out', stagger: 0.06, overwrite: true,
           onStart: function () { batch.forEach(function (el) { el.classList.add('in'); }); } });
       }
     });

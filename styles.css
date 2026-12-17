@@ -51,7 +51,7 @@
 @font-face{font-family:'Oswald Fallback';src:local('Arial Bold'),local('Arial-BoldMT'),local('Roboto Bold'),local('Roboto-Bold'),local('Arial'),local('Roboto');font-weight:500 700;size-adjust:72%;ascent-override:166%;descent-override:40%;line-gap-override:0%}
 @font-face{font-family:'Golos Fallback';src:local('Arial'),local('ArialMT'),local('Roboto'),local('Segoe UI');size-adjust:100%;ascent-override:98%;descent-override:22%;line-gap-override:0%}
 /* hero starts in its entrance state from the first paint, script.js reveals it after fonts load */
-html.pre .hero__txt>*{opacity:0;transform:translateY(22px)}
+html.pre .hero__txt>*{opacity:0}
 html.pre #scene{opacity:0}
 :root{
   --white:#fff;--tint:#F3F7FC;--blue:#1F4FD8;--blue-d:#173BA6;--ink:#1B1440;--cyan:#00E6FE;--cyan-d:#00BFD6;--red:#AE0627;
@@ -152,7 +152,8 @@ button,input,textarea{font:inherit;color:inherit}
 .mid{position:absolute;inset:0}
 .scene__veil{position:absolute;top:0;bottom:0;right:0;width:100cqw;pointer-events:none;background:linear-gradient(90deg,rgba(243,247,252,.95) 0,rgba(243,247,252,.9) calc(50% - 250px),rgba(243,247,252,0) calc(50% + 150px))}
 @media (min-width:1500px){.scene__veil{background:linear-gradient(90deg,rgba(243,247,252,.95) 0,rgba(243,247,252,.9) calc(50% - 640px + 430px),rgba(243,247,252,0) calc(50% - 640px + 880px))}}
-.hero__in{position:relative;z-index:2}
+.hero__in{position:relative;z-index:2;pointer-events:none}
+.hero__in>*{pointer-events:auto}
 .hero__txt{width:min(41.5vw,720px);padding:36px 0 56px}
 .hero__h{font:600 clamp(36px,min(4.15vw,8.2vh),84px)/1.04 var(--disp);text-transform:uppercase;margin:18px 0 20px;letter-spacing:.003em}
 .hero__h span{color:var(--blue)}
@@ -257,17 +258,13 @@ button,input,textarea{font:inherit;color:inherit}
 /* ===== written ===== */
 .wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .wcard{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 22px 18px;scroll-margin-top:calc(var(--hh) + 16px);transition:transform var(--t2) var(--ease),box-shadow var(--t2) var(--ease),border-color var(--t2) var(--ease)}
-.wsheet{width:calc(100% + 12px);margin:0 -6px 8px;background:var(--tint);border-radius:11px}
-.wsheet .src{color:#93A3C6}
-.wsheet .trg{color:var(--blue)}
-.wsheet .cover{fill:var(--tint);transform-box:fill-box;transform-origin:100% 50%;transition:transform 1.1s var(--ease) .15s}
-.wsheet .tl{stroke:var(--cyan-d);stroke-width:2.5;stroke-dasharray:5 5;fill:none}
-.wcard.in .cover{transform:scaleX(0)}
+.wph{margin:0 -6px 8px;border-radius:11px;overflow:hidden;aspect-ratio:2/1;background:var(--tint)}
+.wph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
 .wcard h3{font:600 23px/1.18 var(--disp);letter-spacing:.01em}
 .wcard p{color:#45446A;font-size:16px}
-@media (hover:hover){.wcard:hover{transform:translateY(-4px);box-shadow:0 24px 44px -28px rgba(27,20,64,.4);border-color:#B9C9E4}}
+@media (hover:hover){.wcard:hover .wph img{transform:scale(1.04)}.wcard:hover{transform:translateY(-4px);box-shadow:0 24px 44px -28px rgba(27,20,64,.4);border-color:#B9C9E4}}
 @media (max-width:1000px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:620px){.wgrid{grid-template-columns:minmax(0,1fr);gap:14px}.wcard{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 16px;padding:14px 16px}.wsheet{grid-row:1/4;width:112px;margin:0;align-self:start}.wcard h3{font-size:20px}.wcard p{font-size:15px}}
+@media (max-width:620px){.wgrid{grid-template-columns:minmax(0,1fr);gap:14px}.wcard{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 16px;padding:14px 16px}.wph{grid-row:1/4;width:112px;margin:0;align-self:start;aspect-ratio:4/3}.wcard h3{font-size:20px}.wcard p{font-size:15px}}
 
 /* ===== prices ===== */
 .price{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -44px rgba(27,20,64,.45)}
@@ -492,13 +489,11 @@ button,input,textarea{font:inherit;color:inherit}
 .as-credit b{font-weight:700;letter-spacing:.01em}
 
 /* reveal */
-.anim .rv{opacity:0;transform:translateY(26px)}
-.anim .hero__txt>*:not(.hero__h){opacity:0}
+.anim .rv:not(.rv-skip){opacity:0}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .anim .rv,.anim .hero__txt>*:not(.hero__h){opacity:1;transform:none}
+  .anim .rv{opacity:1}
   .anim .shot__img img{clip-path:none}
   .anim .shot__img::after{display:none}
-  .wsheet .cover{display:none}
 }
