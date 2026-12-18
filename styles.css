@@ -503,4 +503,22 @@ button,input,textarea{font:inherit;color:inherit}
   .price__row--head>*{min-height:56px}
   .price__row--head>:not(:first-child){border-left-color:rgba(255,255,255,.14)}
 }
-.nb{white-space:nowrap}
+/* languages in the price tables: one tile = one code, two strict columns */
+.lgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;width:100%}
+.lg{display:flex;align-items:center;gap:12px;min-width:0;line-height:1.3}
+.lg b{flex:none;display:grid;place-items:center;width:42px;height:30px;border-radius:8px;background:var(--tint);border:1px solid #C9D7EF;color:var(--blue);font:700 13px/1 var(--text);letter-spacing:.05em}
+.lg--full{grid-column:1/-1}
+.lg--note{color:var(--mute);font-size:15px;min-height:30px}
+@media (min-width:761px){.price__row:not(.price__row--head)>*{padding-top:16px;padding-bottom:16px}}
+@media (max-width:1279px){.lg--p{grid-column:1/-1}}
+@media (max-width:1000px){
+  .price__row>:first-child{padding-left:20px}
+  .lgs{gap:8px}
+  .lg{font-size:15px;gap:8px}
+  .lg:not(.lg--full)>span{white-space:nowrap}
+  .lg b{width:36px;height:28px;font-size:12px}
+  .lg--note{grid-column:1/-1;font-size:14px;min-height:0}
+}
+@media (min-width:561px) and (max-width:760px){.lg--p{grid-column:auto}}
+@media (max-width:760px){.price__row{row-gap:14px}.price__row>:first-child{padding-left:0}}
+@media (max-width:380px){.lg{font-size:14px;gap:7px}.lg b{width:34px}}
