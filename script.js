@@ -238,6 +238,21 @@
     gsap.to(o, { v: to, duration: 1.4, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(o.v); } });
   });
 
+  /* ---------- Google Ads conversions: each type once per session ---------- */
+  var CV = { tel: 'adfICID-jtAdEPS4v7pF', wa: 'XLLHCIP-jtAdEPS4v7pF', form: '5ArdCIb-jtAdEPS4v7pF' }, sentCv = {};
+  function conv(kind) {
+    if (typeof window.gtag !== 'function' || sentCv[kind]) return;
+    try { if (sessionStorage.getItem('cv-' + kind)) return; sessionStorage.setItem('cv-' + kind, '1'); } catch (e) {}
+    sentCv[kind] = 1;
+    window.gtag('event', 'conversion', { send_to: 'AW-18644720756/' + CV[kind], value: 1, currency: 'USD', transport_type: 'beacon' });
+  }
+  window.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (/^tel:/i.test(h)) conv('tel');
+    else if (/wa\.me|whatsapp/i.test(h)) conv('wa');
+  }, true);
+
   /* ---------- form ---------- */
   var form = qs('#form');
   if (form) {
@@ -256,6 +271,7 @@
         '\nЗадача: ' + (f.task.value || '').trim() +
         '\nКомментарий: ' + (f.note.value || '').trim();
       window.open(waUrl(text), '_blank', 'noopener');
+      conv('form');
       ok.hidden = false;
     });
   }
