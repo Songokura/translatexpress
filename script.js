@@ -34,6 +34,7 @@
     if (mDesc) mDesc.setAttribute('content', plain(t('meta.desc')));
     root.lang = l;
     cur = l;
+    status();
     qsa('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l)); });
   }
   function setLang(l, save) {
@@ -58,6 +59,28 @@
   })();
 
   function waUrl(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
+
+  /* ---------- quick quote: the choice goes into a ready WhatsApp message ---------- */
+  var qWa = qs('#q-wa'), qLang = qs('#q-lang'), chips = qsa('.chip');
+  function quote() {
+    var c = chips.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0], lang = 'Язык: ' + qLang.value + '. ';
+    qWa.href = waUrl(c.hasAttribute('data-oral')
+      ? 'Здравствуйте! Нужен устный переводчик. ' + lang + 'Подскажите, пожалуйста, стоимость. Дату и место напишу следующим сообщением.'
+      : 'Здравствуйте! Нужен перевод. Документ: ' + c.getAttribute('data-doc') + '. ' + lang + 'Подскажите, пожалуйста, стоимость и срок. Фото документа отправлю следующим сообщением.');
+  }
+  if (qWa) {
+    chips.forEach(function (b) { b.addEventListener('click', function () { chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); quote(); }); });
+    qLang.addEventListener('change', quote);
+    quote(); status();
+  }
+  /* working hours by Astana time (UTC+5) */
+  function status() {
+    var box = qs('#q-st'); if (!box) return;
+    var t = new Date(Date.now() + 5 * 36e5), day = t.getUTCDay(), h = t.getUTCHours();
+    var from = day === 6 ? 10 : 9, to = day === 6 ? 18 : 20, on = day !== 0 && h >= from && h < to;
+    box.classList.toggle('is-on', on);
+    box.textContent = on ? qs('#q-st-on').textContent + ' ' + to + ':00' : qs('#q-st-off').textContent;
+  }
 
   /* ---------- menu ---------- */
   var burger = qs('#burger');
